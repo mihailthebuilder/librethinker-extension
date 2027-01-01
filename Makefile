@@ -1,5 +1,5 @@
 # Path to unodit; override with `make unodit-zip UNODIT=/path/to/unodit.py`
-UNODIT ?= ../../unodit/unodit.py
+UNODIT ?= ../unodit/unodit.py
 
 unodit-code:
 	python "$(UNODIT)" -m 'sidebar_convert' -d "$(CURDIR)/extension" -a 'LibreThinker' -p 1
