@@ -9,6 +9,8 @@ import uuid
 import base64
 import os
 
+from .net import ConnectionFailed, fetch_json
+
 
 @dataclass
 class JobResult:
@@ -153,11 +155,21 @@ class LtClient:
             headers=headers,
         )
 
-        with urllib.request.urlopen(initJobReq, timeout=30) as response:
-            data = json.loads(response.read().decode("utf-8"))
-            jobId = data["jobId"]
+        data, _ = self.send(initJobReq)
+        return data["jobId"]
 
-        return jobId
+    @staticmethod
+    def send(req: urllib.request.Request):
+        try:
+            return fetch_json(req, timeout=30)
+        except urllib.error.HTTPError as e:
+            if e.code == 403:
+                raise ConnectionFailed(
+                    "The LibreThinker server refused this request. Your network may "
+                    "be blocked; contact us through librethinker.com if this keeps "
+                    f"happening.\n\nDetails: {e}"
+                ) from e
+            raise
 
     def getJobResult(self, jobId: str) -> JobResult:
         data = json.dumps({"jobId": jobId, "clientSecret": self.clientSecret}).encode(
@@ -171,17 +183,14 @@ class LtClient:
             headers=self.baseHeaders(),
         )
 
-        with urllib.request.urlopen(jobResultReq, timeout=30) as res:
-            data = json.loads(res.read().decode("utf-8"))
+        data, headers = self.send(jobResultReq)
 
-            response = JobResult(
-                latestExtensionVersion=res.headers["Client-Version-Latest"],
-                status=data["status"],
-                response=data["response"],
-                statusInfo=data["statusInfo"],
-            )
-
-        return response
+        return JobResult(
+            latestExtensionVersion=headers["Client-Version-Latest"],
+            status=data["status"],
+            response=data["response"],
+            statusInfo=data["statusInfo"],
+        )
 
 
 class OllamaClient:
@@ -219,8 +228,7 @@ class OllamaClient:
                 headers=headers,
             )
 
-            with urllib.request.urlopen(req) as response:
-                data = json.loads(response.read().decode("utf-8"))
+            data, _ = fetch_json(req)
 
             answer = self.extract_answer(data)
             return OllamaClientResponse(success=True, response=answer)
