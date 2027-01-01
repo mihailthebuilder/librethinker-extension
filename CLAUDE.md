@@ -12,7 +12,7 @@ LibreThinker is a LibreOffice Writer sidebar extension (`.oxt`) written in Pytho
 
 ## Build / package
 
-The build depends on an external tool, **unodit**, expected as a sibling checkout at `../unodit/` (i.e. `../unodit/unodit.py`). The `Makefile` also hardcodes the absolute path `C:\Users\mihai\projects\librethinker-extension\extension` — update these for another machine.
+The build depends on an external tool, **unodit**, expected at `../../unodit/unodit.py` relative to this repo. If yours is elsewhere, pass its path: `make unodit-zip UNODIT=/path/to/unodit.py`.
 
 - `make unodit-zip` — package into `dist/LibreThinker.oxt` (`sidebar_oxt`). **This is the only target used in normal development.**
 - `make unodit-code` — regenerate `Panel1_UI.py` from the XDL dialog (`sidebar_convert`). This was used **once** for the initial scaffolding of the panel code and is **not** intended to be run again — `Panel1_UI.py` is now maintained by hand (see Architecture). Do not run this; it would overwrite the hand-edited UI file.
