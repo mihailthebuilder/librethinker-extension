@@ -8,6 +8,7 @@ import time
 import uuid
 import base64
 import os
+from urllib.parse import urlsplit
 
 
 @dataclass
@@ -186,27 +187,33 @@ class LtClient:
 
 class OllamaClient:
     def getAnswer(
-        self, userPrompt: str, text: str, model: str, modelUrl: str, apiKey: str
+        self,
+        userPrompt: str,
+        text: str,
+        model: str,
+        modelUrl: str,
+        apiKey: str,
+        thinking: str = "",
     ) -> OllamaClientResponse:
         try:
-            body = json.dumps(
-                {
-                    "model": model,
-                    "stream": False,
-                    "messages": [
-                        {
-                            "role": "system",
-                            "content": "This content is from a LibreOffice Writer document. You are a helpful assistant that helps the user edit the document as requested.",
-                        },
-                        {
-                            "role": "user",
-                            "content": f"Instruction:\n{userPrompt}\n\nText:\n{text}",
-                        },
-                    ],
-                }
-            ).encode("utf-8")
-
             url = modelUrl if len(modelUrl) > 0 else "http://localhost:11434/api/chat"
+
+            body = {
+                "model": model,
+                "stream": False,
+                "messages": [
+                    {
+                        "role": "system",
+                        "content": "This content is from a LibreOffice Writer document. You are a helpful assistant that helps the user edit the document as requested.",
+                    },
+                    {
+                        "role": "user",
+                        "content": f"Instruction:\n{userPrompt}\n\nText:\n{text}",
+                    },
+                ],
+            }
+            if thinking.strip():
+                body.update(self.thinking_params(url, thinking.strip()))
 
             headers = {"Content-Type": "application/json"}
             if len(apiKey) > 0:
@@ -214,7 +221,7 @@ class OllamaClient:
 
             req = urllib.request.Request(
                 url,
-                data=body,
+                data=json.dumps(body).encode("utf-8"),
                 method="POST",
                 headers=headers,
             )
@@ -226,12 +233,22 @@ class OllamaClient:
             return OllamaClientResponse(success=True, response=answer)
         except urllib.error.HTTPError as e:
             message = f"HTTP Error {e.code}: {e.reason}"
-            body = e.read().decode("utf-8", errors="replace")
-            if body:
-                message += f"\n{body}"
+            errorBody = e.read().decode("utf-8", errors="replace")
+            if errorBody:
+                message += f"\n{errorBody}"
             return OllamaClientResponse(success=False, message=message)
         except Exception as e:
             return OllamaClientResponse(success=False, message=str(e))
+
+    @staticmethod
+    def thinking_params(url: str, thinking: str) -> dict:
+        # Sent as typed; the server rejects values it doesn't support.
+        # OpenAI-compatible endpoints, including Ollama's own, don't read "think".
+        if urlsplit(url).path.rstrip("/").endswith("/chat/completions"):
+            return {"reasoning_effort": thinking}
+        # Ollama only accepts on/off as real booleans, not as strings.
+        booleans = {"true": True, "false": False}
+        return {"think": booleans.get(thinking.lower(), thinking)}
 
     @staticmethod
     def extract_answer(data: dict) -> str:
