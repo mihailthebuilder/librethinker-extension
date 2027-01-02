@@ -29,6 +29,8 @@ Go back to the extension, and set the value as the model ID in the Optional Sett
 
 The extension will now use the LLM vendor's API, with your key, to generate the text.
 
+**Note:** some vendors (e.g. OpenAI) may reject your key if your account has multi-factor authentication (MFA) enabled, because requests come from LibreThinker's server. You'd have to disable MFA, which makes your account less secure.
+
 ## Ollama
 
 In the BYOK/Ollama Settings, set the model ID with the `sh/` prefix; for example, `sh/gemma3:1b` to use the `gemma3:1b` Ollama model. (The older `sh/ollama/` prefix still works but is deprecated.)
