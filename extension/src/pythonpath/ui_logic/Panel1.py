@@ -243,7 +243,7 @@ class Panel1(Panel1_UI):
     def server_response(
         self, inputPrompt: str, docText: str, model: str, apiKey: str
     ) -> Response:
-        extensionVersion = "0.2.17"
+        extensionVersion = "0.2.18"
 
         client = LtClient(extensionVersion=extensionVersion)
         answer = client.getAnswer(

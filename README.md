@@ -77,6 +77,12 @@ Supported values vary by model and server, so check their documentation:
 If you get an error after setting a value, the model or server probably doesn't support it. Clear the field to go back
 to the default.
 
+## Why does LibreThinker include a list of root certificates?
+
+LibreOffice's Python can only use root certificates that are already installed on your system, and on some computers the ones it needs are missing. LibreThinker therefore includes Mozilla's public list, with the certificates unmodified, from the [certifi](https://pypi.org/project/certifi/) project.
+
+It's used alongside your system's own list, only for connections to LibreThinker's server, and doesn't change your system's settings. Self-hosted connections use your system's list only. Certificates are still fully checked.
+
 ## Buy me a coffee
 
 You can leave a tip at https://ko-fi.com/mihailmarian to support my work.
