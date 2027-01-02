@@ -162,7 +162,7 @@ class LtClient:
     @staticmethod
     def send(req: urllib.request.Request):
         try:
-            return fetch_json(req, timeout=30)
+            return fetch_json(req, timeout=30, use_bundled_roots=True)
         except urllib.error.HTTPError as e:
             if e.code == 403:
                 raise ConnectionFailed(

@@ -13,7 +13,7 @@ class ConnectionFailed(Exception):
     """A network failure, described in words the user can act on."""
 
 
-def create_ssl_context() -> ssl.SSLContext:
+def create_bundled_context() -> ssl.SSLContext:
     """Trust the system's root certificates plus the ones we bundle.
 
     LibreOffice's Python only sees roots already installed on the system. That
@@ -32,17 +32,23 @@ def create_ssl_context() -> ssl.SSLContext:
     return context
 
 
-def fetch_json(req: urllib.request.Request, timeout: Optional[float] = None):
+def fetch_json(
+    req: urllib.request.Request,
+    timeout: Optional[float] = None,
+    use_bundled_roots: bool = False,
+):
     """Send the request and return (parsed JSON body, response headers).
 
-    A timeout of None waits forever. HTTP error statuses are raised as urllib.error.HTTPError, for the caller to
+    A timeout of None waits forever. use_bundled_roots is meant for our own API
+    only: for servers the user picked, the system alone decides what to trust.
+
+    HTTP error statuses are raised as urllib.error.HTTPError, for the caller to
     handle; failures to connect are raised as ConnectionFailed.
     """
+    context = create_bundled_context() if use_bundled_roots else None
     host = req.host  # urllib overwrites req.host when a proxy is in use
     try:
-        with urllib.request.urlopen(
-            req, timeout=timeout, context=create_ssl_context()
-        ) as response:
+        with urllib.request.urlopen(req, timeout=timeout, context=context) as response:
             return json.loads(response.read().decode("utf-8")), response.headers
     except urllib.error.HTTPError:
         raise
