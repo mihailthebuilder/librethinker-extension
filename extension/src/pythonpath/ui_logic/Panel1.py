@@ -214,7 +214,12 @@ class Panel1(Panel1_UI):
                 self.server_response(inputPrompt, docText, model, apiKey)
                 if not is_self_hosted(model)
                 else self.ollama_response(
-                    inputPrompt, docText, self_hosted_model(model), modelUrl, apiKey
+                    inputPrompt,
+                    docText,
+                    self_hosted_model(model),
+                    modelUrl,
+                    apiKey,
+                    disableThinking=bool(self.DisableThinking.State),
                 )
             )
 
@@ -269,7 +274,13 @@ class Panel1(Panel1_UI):
         return Response(answer=answer.response, label=label)
 
     def ollama_response(
-        self, userPrompt: str, text: str, model: str, modelUrl: str, apiKey: str
+        self,
+        userPrompt: str,
+        text: str,
+        model: str,
+        modelUrl: str,
+        apiKey: str,
+        disableThinking: bool,
     ) -> Response:
         client = OllamaClient()
         answer = client.getAnswer(
@@ -278,6 +289,7 @@ class Panel1(Panel1_UI):
             model=model,
             modelUrl=modelUrl,
             apiKey=apiKey,
+            disableThinking=disableThinking,
         )
         if not answer.success:
             error_message = (
@@ -307,7 +319,12 @@ class Panel1(Panel1_UI):
             apiKey = self.DialogContainer.getControl("ModelApiKey").getText()
             modelUrl = self.DialogContainer.getControl("ModelUrl").getText()
 
-            self.settings.save(modelId=model, apiKey=apiKey, modelUrl=modelUrl)
+            self.settings.save(
+                modelId=model,
+                apiKey=apiKey,
+                modelUrl=modelUrl,
+                disableThinking=bool(self.DisableThinking.State),
+            )
 
             self.SaveSettingsStatus.Label = "Saved."
 

@@ -8,13 +8,14 @@ class Settings:
         self.settingsFilePath = self.getSettingsFilePath(ctx)
         if self.settingsFilePath.exists():
             with open(self.settingsFilePath, "r", encoding="utf-8") as f:
-                data: dict[str, str] = json.load(f)
+                data: dict = json.load(f)
         else:
             data = {}
 
         self.modelId = data.get("modelId", "")
         self.apiKey = data.get("apiKey", "")
         self.modelUrl = data.get("modelUrl", "")
+        self.disableThinking = data.get("disableThinking", False)
         self.savedPrompt = data.get("savedPrompt", "")
 
     @staticmethod
@@ -24,10 +25,11 @@ class Settings:
         user_config_path = Path(uno.fileUrlToSystemPath(user_config_url))
         return user_config_path / "LibreThinkerConfig.json"
 
-    def save(self, modelId: str, apiKey: str, modelUrl: str):
+    def save(self, modelId: str, apiKey: str, modelUrl: str, disableThinking: bool):
         self.modelId = modelId
         self.apiKey = apiKey
         self.modelUrl = modelUrl
+        self.disableThinking = disableThinking
         self._persist()
 
     def savePrompt(self, prompt: str):
@@ -43,6 +45,7 @@ class Settings:
             "modelId": self.modelId,
             "apiKey": self.apiKey,
             "modelUrl": self.modelUrl,
+            "disableThinking": self.disableThinking,
             "savedPrompt": self.savedPrompt,
         }
         with open(self.settingsFilePath, "w", encoding="utf-8") as f:

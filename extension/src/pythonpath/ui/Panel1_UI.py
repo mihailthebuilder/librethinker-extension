@@ -51,7 +51,7 @@ class Panel1_UI(unohelper.Base, XActionListener, XWindowListener, XJobExecutor):
         self.DialogModel.PositionX = "204"
         self.DialogModel.PositionY = "117"
         self.DialogModel.Width = 156
-        self.DialogModel.Height = 400
+        self.DialogModel.Height = 415
         self.DialogModel.Closeable = True
         self.DialogModel.Moveable = True
 
@@ -302,15 +302,30 @@ class Panel1_UI(unohelper.Base, XActionListener, XWindowListener, XJobExecutor):
         # inserts the control model into the dialog model
         self.DialogModel.insertByName("ModelApiKey", self.ModelApiKey)
 
+        self.DisableThinking = self.DialogModel.createInstance(
+            "com.sun.star.awt.UnoControlCheckBoxModel"
+        )
+
+        self.DisableThinking.Name = "DisableThinking"
+        self.DisableThinking.TabIndex = self.ModelApiKey.TabIndex + 1
+        self.DisableThinking.PositionX = dialogLeftPadding
+        self.DisableThinking.PositionY = self.ModelApiKey.PositionY + 20
+        self.DisableThinking.Width = 136
+        self.DisableThinking.Height = 10
+        self.DisableThinking.Label = "Disable thinking (self-hosted only)"
+        self.DisableThinking.State = 1 if self.settings.disableThinking else 0
+
+        self.DialogModel.insertByName("DisableThinking", self.DisableThinking)
+
         # --------- create an instance of Button control, set properties ---
         self.SaveSettings = self.DialogModel.createInstance(
             "com.sun.star.awt.UnoControlButtonModel"
         )
 
         self.SaveSettings.Name = "SaveSettings"
-        self.SaveSettings.TabIndex = self.ModelApiKey.TabIndex + 1
+        self.SaveSettings.TabIndex = self.DisableThinking.TabIndex + 1
         self.SaveSettings.PositionX = dialogLeftPadding
-        self.SaveSettings.PositionY = self.ModelApiKey.PositionY + 20
+        self.SaveSettings.PositionY = self.DisableThinking.PositionY + 15
         self.SaveSettings.Width = 64
         self.SaveSettings.Height = 23
         self.SaveSettings.Label = "Save settings"

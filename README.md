@@ -44,6 +44,15 @@ also routes to the self-hosted path, but is deprecated; prefer `sh/`.
 
 For LM Studio, that URL is `http://127.0.0.1:1234/v1/chat/completions` (not its native `/api/v1/chat`).
 
+## Disable thinking
+
+Some self-hosted models "think" before they answer, which can be slow. Tick *Disable thinking* in the
+BYOK/Ollama Settings to turn this off for quicker replies. It applies from your next prompt; click *Save settings* to keep it
+for future sessions.
+
+This works with Ollama and with OpenAI-compatible servers that support `reasoning_effort: "none"`. Some models can't
+turn thinking off completely. The setting has no effect on the free model or on models used with your own API key.
+
 ## Buy me a coffee
 
 You can leave a tip at https://ko-fi.com/mihailmarian to support my work.
