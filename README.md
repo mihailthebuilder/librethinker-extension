@@ -14,6 +14,11 @@ Download the latest extension file (.oxt) from the [releases page](https://githu
 
 Open the sidebar in LibreOffice; you should see the lightbulb icon for the extension. Click the icon to open the extension panel, then you're ready to start using the free model!
 
+## Settings
+
+The BYOK/Ollama Settings section of the panel is where you set the model ID, model URL, API key and thinking. Changes
+apply from your next prompt; click *Save settings* to keep them for future sessions.
+
 ## Bring your API key
 
 You can connect to a wide range of LLM APIs using your own API key.
@@ -44,14 +49,33 @@ also routes to the self-hosted path, but is deprecated; prefer `sh/`.
 
 For LM Studio, that URL is `http://127.0.0.1:1234/v1/chat/completions` (not its native `/api/v1/chat`).
 
-## Disable thinking
+## Thinking
 
-Some self-hosted models "think" before they answer, which can be slow. Tick *Disable thinking* in the
-BYOK/Ollama Settings to turn this off for quicker replies. It applies from your next prompt; click *Save settings* to keep it
-for future sessions.
+Some models "think" before they answer, which can improve the reply but makes it slower. The `Thinking` field in
+the BYOK/Ollama Settings controls this for self-hosted models. Leave it empty to use the model's default.
 
-This works with Ollama and with OpenAI-compatible servers that support `reasoning_effort: "none"`. Some models can't
-turn thinking off completely. The setting has no effect on the free model or on models used with your own API key.
+What you can enter depends on your setup:
+
+| Setup | What to enter |
+|---|---|
+| Ollama (default URL, or a `Model URL` ending in `/api/chat`) | `false` to turn thinking off, `true` to turn it on, or a level such as `low`, `medium` or `high` |
+| LM Studio, llama.cpp, vLLM and other servers with a `Model URL` ending in `/chat/completions` (including Ollama's) | `none` to turn thinking off, or a level such as `low`, `medium` or `high` |
+| Bring your API key (BYOK) | Not supported yet; the field is ignored |
+| Free model | Not supported; the field is ignored |
+
+Your value is sent as the `think` field to Ollama, and as `reasoning_effort` to `/chat/completions` URLs.
+
+Supported values vary by model and server, so check their documentation:
+
+- **Ollama**: see the [thinking docs](https://docs.ollama.com/capabilities/thinking). Some models only support on and
+  off, some only support levels and can't be turned off completely, and some can't think at all.
+- **vLLM**: see [reasoning outputs](https://docs.vllm.ai/features/reasoning_outputs.html).
+- **llama.cpp**: see the [server docs](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md).
+- **LM Studio**: support depends on the version and model. If the field has no effect, change the setting in LM
+  Studio itself.
+
+If you get an error after setting a value, the model or server probably doesn't support it. Clear the field to go back
+to the default.
 
 ## Buy me a coffee
 

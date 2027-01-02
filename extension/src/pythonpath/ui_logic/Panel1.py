@@ -209,6 +209,7 @@ class Panel1(Panel1_UI):
             model: str = self.DialogContainer.getControl("ModelId").getText()
             modelUrl: str = self.DialogContainer.getControl("ModelUrl").getText()
             apiKey: str = self.DialogContainer.getControl("ModelApiKey").getText()
+            thinking: str = self.DialogContainer.getControl("Thinking").getText()
 
             response = (
                 self.server_response(inputPrompt, docText, model, apiKey)
@@ -219,7 +220,7 @@ class Panel1(Panel1_UI):
                     self_hosted_model(model),
                     modelUrl,
                     apiKey,
-                    disableThinking=bool(self.DisableThinking.State),
+                    thinking,
                 )
             )
 
@@ -280,7 +281,7 @@ class Panel1(Panel1_UI):
         model: str,
         modelUrl: str,
         apiKey: str,
-        disableThinking: bool,
+        thinking: str,
     ) -> Response:
         client = OllamaClient()
         answer = client.getAnswer(
@@ -289,7 +290,7 @@ class Panel1(Panel1_UI):
             model=model,
             modelUrl=modelUrl,
             apiKey=apiKey,
-            disableThinking=disableThinking,
+            thinking=thinking,
         )
         if not answer.success:
             error_message = (
@@ -318,12 +319,13 @@ class Panel1(Panel1_UI):
             model = self.DialogContainer.getControl("ModelId").getText()
             apiKey = self.DialogContainer.getControl("ModelApiKey").getText()
             modelUrl = self.DialogContainer.getControl("ModelUrl").getText()
+            thinking = self.DialogContainer.getControl("Thinking").getText()
 
             self.settings.save(
                 modelId=model,
                 apiKey=apiKey,
                 modelUrl=modelUrl,
-                disableThinking=bool(self.DisableThinking.State),
+                thinking=thinking,
             )
 
             self.SaveSettingsStatus.Label = "Saved."

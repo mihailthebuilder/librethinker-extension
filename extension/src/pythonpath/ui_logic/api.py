@@ -193,7 +193,7 @@ class OllamaClient:
         model: str,
         modelUrl: str,
         apiKey: str,
-        disableThinking: bool = False,
+        thinking: str = "",
     ) -> OllamaClientResponse:
         try:
             url = modelUrl if len(modelUrl) > 0 else "http://localhost:11434/api/chat"
@@ -212,8 +212,8 @@ class OllamaClient:
                     },
                 ],
             }
-            if disableThinking:
-                body.update(self.disable_thinking_params(url))
+            if thinking.strip():
+                body.update(self.thinking_params(url, thinking.strip()))
 
             headers = {"Content-Type": "application/json"}
             if len(apiKey) > 0:
@@ -241,13 +241,14 @@ class OllamaClient:
             return OllamaClientResponse(success=False, message=str(e))
 
     @staticmethod
-    def disable_thinking_params(url: str) -> dict:
-        # Ollama's OpenAI-compatible endpoint silently ignores "think", so the
-        # field has to match the API. Never send the "on" equivalents: Ollama
-        # rejects "think": true for models that can't think.
+    def thinking_params(url: str, thinking: str) -> dict:
+        # Sent as typed; the server rejects values it doesn't support.
+        # OpenAI-compatible endpoints, including Ollama's own, don't read "think".
         if urlsplit(url).path.rstrip("/").endswith("/chat/completions"):
-            return {"reasoning_effort": "none"}
-        return {"think": False}
+            return {"reasoning_effort": thinking}
+        # Ollama only accepts on/off as real booleans, not as strings.
+        booleans = {"true": True, "false": False}
+        return {"think": booleans.get(thinking.lower(), thinking)}
 
     @staticmethod
     def extract_answer(data: dict) -> str:

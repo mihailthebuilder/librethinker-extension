@@ -15,7 +15,7 @@ class Settings:
         self.modelId = data.get("modelId", "")
         self.apiKey = data.get("apiKey", "")
         self.modelUrl = data.get("modelUrl", "")
-        self.disableThinking = data.get("disableThinking", False)
+        self.thinking = data.get("thinking", "")
         self.savedPrompt = data.get("savedPrompt", "")
 
     @staticmethod
@@ -25,11 +25,11 @@ class Settings:
         user_config_path = Path(uno.fileUrlToSystemPath(user_config_url))
         return user_config_path / "LibreThinkerConfig.json"
 
-    def save(self, modelId: str, apiKey: str, modelUrl: str, disableThinking: bool):
+    def save(self, modelId: str, apiKey: str, modelUrl: str, thinking: str):
         self.modelId = modelId
         self.apiKey = apiKey
         self.modelUrl = modelUrl
-        self.disableThinking = disableThinking
+        self.thinking = thinking
         self._persist()
 
     def savePrompt(self, prompt: str):
@@ -45,7 +45,7 @@ class Settings:
             "modelId": self.modelId,
             "apiKey": self.apiKey,
             "modelUrl": self.modelUrl,
-            "disableThinking": self.disableThinking,
+            "thinking": self.thinking,
             "savedPrompt": self.savedPrompt,
         }
         with open(self.settingsFilePath, "w", encoding="utf-8") as f:
