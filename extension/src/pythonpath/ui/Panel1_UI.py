@@ -51,7 +51,7 @@ class Panel1_UI(unohelper.Base, XActionListener, XWindowListener, XJobExecutor):
         self.DialogModel.PositionX = "204"
         self.DialogModel.PositionY = "117"
         self.DialogModel.Width = 156
-        self.DialogModel.Height = 400
+        self.DialogModel.Height = 430
         self.DialogModel.Closeable = True
         self.DialogModel.Moveable = True
 
@@ -302,15 +302,57 @@ class Panel1_UI(unohelper.Base, XActionListener, XWindowListener, XJobExecutor):
         # inserts the control model into the dialog model
         self.DialogModel.insertByName("ModelApiKey", self.ModelApiKey)
 
+        self.ThinkingLabel = self.DialogModel.createInstance(
+            "com.sun.star.awt.UnoControlFixedTextModel"
+        )
+        self.ThinkingLabel.Name = "ThinkingLabel"
+        self.ThinkingLabel.PositionX = dialogLeftPadding
+        self.ThinkingLabel.PositionY = self.ModelApiKey.PositionY + 20
+        self.ThinkingLabel.Width = 32
+        self.ThinkingLabel.Height = 10
+        self.ThinkingLabel.Label = "Thinking"
+
+        self.DialogModel.insertByName("ThinkingLabel", self.ThinkingLabel)
+
+        self.ThinkingDocs = self.DialogModel.createInstance(
+            "com.sun.star.awt.UnoControlFixedHyperlinkModel"
+        )
+        self.ThinkingDocs.Name = "ThinkingDocs"
+        self.ThinkingDocs.PositionX = dialogLeftPadding + 32
+        self.ThinkingDocs.PositionY = self.ThinkingLabel.PositionY
+        self.ThinkingDocs.TabIndex = self.ModelApiKey.TabIndex + 1
+        self.ThinkingDocs.Width = 40
+        self.ThinkingDocs.Height = 10
+        self.ThinkingDocs.Label = "See docs"
+        self.ThinkingDocs.URL = (
+            "https://github.com/mihailthebuilder/librethinker-extension#thinking"
+        )
+
+        self.DialogModel.insertByName("ThinkingDocs", self.ThinkingDocs)
+
+        self.Thinking = self.DialogModel.createInstance(
+            "com.sun.star.awt.UnoControlEditModel"
+        )
+
+        self.Thinking.Name = "Thinking"
+        self.Thinking.TabIndex = self.ThinkingDocs.TabIndex + 1
+        self.Thinking.PositionX = dialogLeftPadding
+        self.Thinking.PositionY = self.ThinkingLabel.PositionY + 10
+        self.Thinking.Width = 136
+        self.Thinking.Height = 15
+        self.Thinking.Text = self.settings.thinking
+
+        self.DialogModel.insertByName("Thinking", self.Thinking)
+
         # --------- create an instance of Button control, set properties ---
         self.SaveSettings = self.DialogModel.createInstance(
             "com.sun.star.awt.UnoControlButtonModel"
         )
 
         self.SaveSettings.Name = "SaveSettings"
-        self.SaveSettings.TabIndex = self.ModelApiKey.TabIndex + 1
+        self.SaveSettings.TabIndex = self.Thinking.TabIndex + 1
         self.SaveSettings.PositionX = dialogLeftPadding
-        self.SaveSettings.PositionY = self.ModelApiKey.PositionY + 20
+        self.SaveSettings.PositionY = self.Thinking.PositionY + 20
         self.SaveSettings.Width = 64
         self.SaveSettings.Height = 23
         self.SaveSettings.Label = "Save settings"

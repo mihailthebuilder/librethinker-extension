@@ -209,12 +209,18 @@ class Panel1(Panel1_UI):
             model: str = self.DialogContainer.getControl("ModelId").getText()
             modelUrl: str = self.DialogContainer.getControl("ModelUrl").getText()
             apiKey: str = self.DialogContainer.getControl("ModelApiKey").getText()
+            thinking: str = self.DialogContainer.getControl("Thinking").getText()
 
             response = (
                 self.server_response(inputPrompt, docText, model, apiKey)
                 if not is_self_hosted(model)
                 else self.ollama_response(
-                    inputPrompt, docText, self_hosted_model(model), modelUrl, apiKey
+                    inputPrompt,
+                    docText,
+                    self_hosted_model(model),
+                    modelUrl,
+                    apiKey,
+                    thinking,
                 )
             )
 
@@ -269,7 +275,13 @@ class Panel1(Panel1_UI):
         return Response(answer=answer.response, label=label)
 
     def ollama_response(
-        self, userPrompt: str, text: str, model: str, modelUrl: str, apiKey: str
+        self,
+        userPrompt: str,
+        text: str,
+        model: str,
+        modelUrl: str,
+        apiKey: str,
+        thinking: str,
     ) -> Response:
         client = OllamaClient()
         answer = client.getAnswer(
@@ -278,6 +290,7 @@ class Panel1(Panel1_UI):
             model=model,
             modelUrl=modelUrl,
             apiKey=apiKey,
+            thinking=thinking,
         )
         if not answer.success:
             error_message = (
@@ -306,8 +319,14 @@ class Panel1(Panel1_UI):
             model = self.DialogContainer.getControl("ModelId").getText()
             apiKey = self.DialogContainer.getControl("ModelApiKey").getText()
             modelUrl = self.DialogContainer.getControl("ModelUrl").getText()
+            thinking = self.DialogContainer.getControl("Thinking").getText()
 
-            self.settings.save(modelId=model, apiKey=apiKey, modelUrl=modelUrl)
+            self.settings.save(
+                modelId=model,
+                apiKey=apiKey,
+                modelUrl=modelUrl,
+                thinking=thinking,
+            )
 
             self.SaveSettingsStatus.Label = "Saved."
 

@@ -33,7 +33,7 @@ Code under `extension/src/pythonpath/` (on the UNO `pythonpath`):
 - `ui_logic/api.py` — `LtClient` (LibreThinker backend, async job: POST to `jobs/free` or `jobs/byok`, then poll `jobs/fetch` with backoff until `successful`/`failed`/timeout) and `OllamaClient` (single synchronous chat call).
 - `ui_logic/net.py` — shared HTTP helper for both clients. Trusts the system's root certificates plus the bundled `cacert.pem`, and turns connection failures into readable messages. All HTTPS calls should go through it.
 - `ui_logic/cacert.pem` — Mozilla's root certificates, copied from [certifi](https://pypi.org/project/certifi/). Refresh it from the latest certifi when cutting a release, keeping the header comment and updating its version.
-- `ui_logic/settings.py` — persists `modelId`/`apiKey`/`modelUrl` as JSON to `LibreThinkerConfig.json` in LibreOffice's UserConfig dir.
+- `ui_logic/settings.py` — persists `modelId`/`apiKey`/`modelUrl`/`thinking`/`savedPrompt` as JSON to `LibreThinkerConfig.json` in LibreOffice's UserConfig dir.
 - `ui_logic/utils.py` — version comparison and `sh/ollama/` prefix helpers.
 
 ### Things to know when editing
